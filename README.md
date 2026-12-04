@@ -12,8 +12,6 @@ A unified repository bringing together useful browser userscripts and productivi
 
 Instead of maintaining a separate repository for each individual script, this repository organizes all scripts in dedicated folders for easy discovery, installation, and maintenance.
 
----
-
 ## 📦 Available Scripts
 
 | Script | Category | Description | Path |
@@ -23,8 +21,6 @@ Instead of maintaining a separate repository for each individual script, this re
 | **Password Reveal & Allow Paste** | Userscript | Adds a non-intrusive Shadow DOM reveal toggle (`Alt+V` or eye icon) to password fields and unblocks paste/copy/cut restrictions on input fields. | [`password-reveal-allow-paste.user.js`](./Password%20Reveal/password-reveal-allow-paste.user.js) |
 | **Page Word & Character Counter** | Userscript | Displays a sleek bottom-right capsule showing the total word and character count of the current page (and selected text when highlighted). | [`word-counter.user.js`](./Word%20Counter/word-counter.user.js) |
 | **Universal Unit Converter** | Userscript | Select any measurement (length, weight, temperature, power, speed, volume, area, data, pressure, time) to open a conversion table above the text (`⇄ Convert` or `Alt+U`). | [`unit-converter.user.js`](./Unit%20Converter/unit-converter.user.js) |
-
----
 
 ## 🚀 Installation Guide (Userscripts)
 
@@ -44,8 +40,6 @@ Visit the target website (e.g., [YouTube](https://www.youtube.com) for *YouTube 
 
 > [!NOTE]
 > Each script in this repository is self-contained and operates with minimal permissions. Please check individual script headers (`@match`, `@grant`, `@connect`) for details on where and how each script runs.
-
----
 
 ### <a name="Copyright©2026"></a> Copyright © 2026
 
