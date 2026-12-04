@@ -24,16 +24,14 @@ Instead of maintaining a separate repository for each individual script, this re
 
 ## 🚀 Installation Guide (Userscripts)
 
-### Step 1: Install a Userscript Manager
-Install one of the following browser extensions:
-* **[Tampermonkey](https://www.tampermonkey.net/)** (Recommended)
-* **[Violentmonkey](https://violentmonkey.github.io/)**
+### Step 1: Install the Local Userscript Manager
+Install our own lightweight, privacy-first, 100% local userscript manager extension without relying on third-party extensions:
+* **[Userscript-Ex](https://github.com/hamzabellouch/userscript-ex)** (Official Local Extension)
 
 ### Step 2: Add a Script
-1. Browse the repository and open the `.user.js` file of the script you want to install (for example, [`Youtube Dislike/youtube-dislike-return.user.js`](./Youtube%20Dislike/youtube-dislike-return.user.js)).
-2. Open your Userscript manager dashboard and select **"Create a new script"**.
-3. Replace any template content with the full code from the chosen `.user.js` file.
-4. Save the script (`Ctrl + S`).
+1. Browse this repository and open the `.user.js` file of the script you want to install (for example, [`Youtube Dislike/youtube-dislike-return.user.js`](./Youtube%20Dislike/youtube-dislike-return.user.js)).
+2. Copy the full script code (or import it directly into **[Userscript-Ex](https://github.com/hamzabellouch/userscript-ex)**).
+3. Save and enable the script inside the extension.
 
 ### Step 3: Enjoy
 Visit the target website (e.g., [YouTube](https://www.youtube.com) for *YouTube Dislike Return*) and the script will run automatically.
