@@ -1,0 +1,54 @@
+# Scripts
+
+<h3 align="center">A curated collection of lightweight, clean, and practical userscripts & automation scripts.</h3>
+
+<p align="center">
+A unified repository bringing together useful browser userscripts and productivity scripts in one place.
+</p>
+
+## Overview
+
+**Scripts** is an open-source collection of lightweight, self-contained scripts—primarily browser userscripts—designed to enhance everyday web experiences with clean UI integration, smooth animations, and zero bloat.
+
+Instead of maintaining a separate repository for each individual script, this repository organizes all scripts in dedicated folders for easy discovery, installation, and maintenance.
+
+---
+
+## 📦 Available Scripts
+
+| Script | Category | Description | Path |
+| :--- | :--- | :--- | :--- |
+| **YouTube Dislike Return** | Userscript | Restores YouTube dislike counts with live reactive voting, rolling animations, and background polling for standard videos and Shorts. | [`youtube-dislike-return.user.js`](./Youtube%20Dislike/youtube-dislike-return.user.js) |
+| **Clean URLs** | Userscript | Automatically strips tracking parameters (`utm_*`, `fbclid`, `gclid`, `si`, etc.) from page URLs, links, and copied URLs while preserving OAuth/auth flows. | [`clean-urls.user.js`](./Clean%20URLs/clean-urls.user.js) |
+| **Password Reveal & Allow Paste** | Userscript | Adds a non-intrusive Shadow DOM reveal toggle (`Alt+V` or eye icon) to password fields and unblocks paste/copy/cut restrictions on input fields. | [`password-reveal-allow-paste.user.js`](./Password%20Reveal/password-reveal-allow-paste.user.js) |
+
+---
+
+## 🚀 Installation Guide (Userscripts)
+
+### Step 1: Install a Userscript Manager
+Install one of the following browser extensions:
+* **[Tampermonkey](https://www.tampermonkey.net/)** (Recommended)
+* **[Violentmonkey](https://violentmonkey.github.io/)**
+
+### Step 2: Add a Script
+1. Browse the repository and open the `.user.js` file of the script you want to install (for example, [`Youtube Dislike/youtube-dislike-return.user.js`](./Youtube%20Dislike/youtube-dislike-return.user.js)).
+2. Open your Userscript manager dashboard and select **"Create a new script"**.
+3. Replace any template content with the full code from the chosen `.user.js` file.
+4. Save the script (`Ctrl + S`).
+
+### Step 3: Enjoy
+Visit the target website (e.g., [YouTube](https://www.youtube.com) for *YouTube Dislike Return*) and the script will run automatically.
+
+> [!NOTE]
+> Each script in this repository is self-contained and operates with minimal permissions. Please check individual script headers (`@match`, `@grant`, `@connect`) for details on where and how each script runs.
+
+---
+
+### <a name="Copyright©2026"></a> Copyright © 2026
+
+Thank you for checking out **Scripts**. If you have any feedback, script requests, or suggestions, feel free to contact us:
+hamzabellouchcontact@gmail.com
+
+Stay connected and follow us on:  
+[WhatsApp](https://whatsapp.com/channel/0029Vb7MArw0LKZMpjjqOk2P) | [Facebook](https://facebook.com/hamzabellouch0) | [Instagram](https://instagram.com/hamzabellouch0) | [Twitter](https://twitter.com/hamzabellouch0) | [Telegram](https://t.me/hammzabellouch) | [LinkedIn](https://www.linkedin.com/in/hamzabellouch)
