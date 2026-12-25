@@ -16,32 +16,59 @@
 (function () {
     'use strict';
 
-    const managedPasswordInputs = new WeakSet();
+    // Track ONLY inputs that this script itself switched from 'password' to 'text'
+    const revealedByUs = new WeakSet();
     let activeInput = null;
     let hostEl = null;
     let toggleBtn = null;
     let isHoveringButton = false;
     let hideTimer = null;
 
-    const EYE_OPEN_SVG = `
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-            <circle cx="12" cy="12" r="3"></circle>
-        </svg>`;
-
-    const EYE_CLOSED_SVG = `
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
-            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
-            <line x1="1" y1="1" x2="23" y2="23"></line>
-        </svg>`;
+    const SVG_NS = 'http://www.w3.org/2000/svg';
 
     /**
-     * Checks if an element is a password input (or one we temporarily revealed).
+     * Builds the eye icon SVG via DOM APIs (compatible with Trusted Types CSP).
+     */
+    function createEyeIcon(isHidden) {
+        const svg = document.createElementNS(SVG_NS, 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('width', '16');
+        svg.setAttribute('height', '16');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+
+        if (isHidden) {
+            const path = document.createElementNS(SVG_NS, 'path');
+            path.setAttribute('d', 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z');
+            const circle = document.createElementNS(SVG_NS, 'circle');
+            circle.setAttribute('cx', '12');
+            circle.setAttribute('cy', '12');
+            circle.setAttribute('r', '3');
+            svg.append(path, circle);
+        } else {
+            const p1 = document.createElementNS(SVG_NS, 'path');
+            p1.setAttribute('d', 'M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94');
+            const p2 = document.createElementNS(SVG_NS, 'path');
+            p2.setAttribute('d', 'M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19');
+            const line = document.createElementNS(SVG_NS, 'line');
+            line.setAttribute('x1', '1');
+            line.setAttribute('y1', '1');
+            line.setAttribute('x2', '23');
+            line.setAttribute('y2', '23');
+            svg.append(p1, p2, line);
+        }
+        return svg;
+    }
+
+    /**
+     * Checks if an element is a password input (or one revealed by this script).
      */
     function isPasswordField(el) {
         if (!(el instanceof HTMLInputElement)) return false;
-        return el.type === 'password' || managedPasswordInputs.has(el);
+        return el.type === 'password' || revealedByUs.has(el);
     }
 
     /**
@@ -96,7 +123,7 @@
         toggleBtn.type = 'button';
         toggleBtn.title = 'Toggle password visibility (Alt+V)';
         toggleBtn.setAttribute('aria-label', 'Toggle password visibility');
-        toggleBtn.innerHTML = EYE_OPEN_SVG;
+        toggleBtn.replaceChildren(createEyeIcon(true));
 
         toggleBtn.addEventListener('mouseenter', () => {
             isHoveringButton = true;
@@ -130,17 +157,52 @@
      * Toggles an input between 'password' and 'text'.
      */
     function togglePasswordVisibility(input) {
-        managedPasswordInputs.add(input);
         const isHidden = input.type === 'password';
-        input.type = isHidden ? 'text' : 'password';
+        if (isHidden) {
+            input.type = 'text';
+            revealedByUs.add(input);
+        } else {
+            input.type = 'password';
+            revealedByUs.delete(input);
+        }
         updateButtonIcon(input);
     }
 
     function updateButtonIcon(input) {
         if (!toggleBtn) return;
         const isHidden = input.type === 'password';
-        toggleBtn.innerHTML = isHidden ? EYE_OPEN_SVG : EYE_CLOSED_SVG;
+        toggleBtn.replaceChildren(createEyeIcon(isHidden));
         toggleBtn.title = isHidden ? 'Show password (Alt+V)' : 'Hide password (Alt+V)';
+    }
+
+    /**
+     * Checks whether the input's center is visible inside the viewport and clipping ancestors.
+     */
+    function isInputVisibleInViewport(input, rect) {
+        if (
+            rect.bottom <= 0 ||
+            rect.top >= window.innerHeight ||
+            rect.right <= 0 ||
+            rect.left >= window.innerWidth
+        ) {
+            return false;
+        }
+
+        const centerY = rect.top + rect.height / 2;
+        const centerX = rect.left + rect.width / 2;
+        let parent = input.parentElement;
+        while (parent && parent !== document.documentElement) {
+            const style = getComputedStyle(parent);
+            const clipX = /(hidden|scroll|auto|clip)/.test(style.overflowX);
+            const clipY = /(hidden|scroll|auto|clip)/.test(style.overflowY);
+            if (clipX || clipY) {
+                const pRect = parent.getBoundingClientRect();
+                if (clipX && (centerX < pRect.left || centerX > pRect.right)) return false;
+                if (clipY && (centerY < pRect.top || centerY > pRect.bottom)) return false;
+            }
+            parent = parent.parentElement;
+        }
+        return true;
     }
 
     /**
@@ -153,8 +215,8 @@
         }
 
         const rect = input.getBoundingClientRect();
-        if (rect.width < 40 || rect.height < 16) {
-            hideButton();
+        if (rect.width < 40 || rect.height < 16 || !isInputVisibleInViewport(input, rect)) {
+            if (hostEl) hostEl.style.display = 'none';
             return;
         }
 
@@ -188,7 +250,11 @@
     function scheduleHide() {
         clearTimeout(hideTimer);
         hideTimer = setTimeout(() => {
-            if (!isHoveringButton && document.activeElement !== activeInput) {
+            if (isHoveringButton) return;
+            const focused = document.activeElement;
+            if (focused && isPasswordField(focused)) {
+                showButtonFor(focused);
+            } else {
                 hideButton();
             }
         }, 150);
@@ -197,7 +263,6 @@
     // 1. Show reveal button on focus or hover of password inputs
     document.addEventListener('focusin', (e) => {
         if (isPasswordField(e.target)) {
-            managedPasswordInputs.add(e.target);
             showButtonFor(e.target);
         }
     }, true);
@@ -210,7 +275,6 @@
 
     document.addEventListener('mouseover', (e) => {
         if (isPasswordField(e.target)) {
-            managedPasswordInputs.add(e.target);
             showButtonFor(e.target);
         }
     }, true);
@@ -230,53 +294,75 @@
         if (activeInput) positionButton(activeInput);
     }, { passive: true });
 
-    // Revert revealed fields back to 'password' on form submit
+    // Revert only fields WE revealed back to 'password' on form submit (including external form="id" inputs)
     document.addEventListener('submit', (e) => {
         const form = e.target;
         if (!(form instanceof HTMLFormElement)) return;
-        form.querySelectorAll('input').forEach((input) => {
-            if (managedPasswordInputs.has(input) && input.type === 'text') {
-                input.type = 'password';
+        for (const el of Array.from(form.elements)) {
+            if (el instanceof HTMLInputElement && revealedByUs.has(el) && el.type === 'text') {
+                el.type = 'password';
+                revealedByUs.delete(el);
             }
-        });
+        }
     }, true);
 
-    // Keyboard shortcut: Alt + V while focused in a password field
+    // Keyboard shortcut: Alt + V (excluding Ctrl+Alt+V / AltGr+V) while focused in a password field
     document.addEventListener('keydown', (e) => {
-        if (e.altKey && e.key.toLowerCase() === 'v' && isPasswordField(e.target)) {
+        if (
+            e.altKey &&
+            !e.ctrlKey &&
+            !e.metaKey &&
+            e.key.toLowerCase() === 'v' &&
+            isPasswordField(e.target)
+        ) {
             e.preventDefault();
-            managedPasswordInputs.add(e.target);
             togglePasswordVisibility(e.target);
             positionButton(e.target);
         }
     }, true);
 
-    // 2. Allow Paste / Copy / Cut on input fields
+    // 2. Allow Paste / Copy / Cut without breaking legitimate site handlers on text/email inputs
     ['paste', 'copy', 'cut'].forEach((evtName) => {
         window.addEventListener(evtName, (e) => {
             const target = e.target;
             if (!(target instanceof HTMLInputElement)) return;
 
-            // Unblock paste/copy/cut on password fields or any input with inline blockers
-            if (
-                isPasswordField(target) ||
-                target.hasAttribute(`on${evtName}`) ||
-                target.type === 'email' ||
-                target.type === 'text'
-            ) {
-                e.stopImmediatePropagation();
+            const isBlockedInline = target.hasAttribute(`on${evtName}`);
+            if (isPasswordField(target) || isBlockedInline) {
+                if (isBlockedInline) {
+                    target.removeAttribute(`on${evtName}`);
+                }
+                // Neutralize preventDefault so site validators/state listeners still run
+                // while guaranteeing browser clipboard action is never blocked.
+                try {
+                    Object.defineProperty(e, 'preventDefault', {
+                        value: () => {},
+                        configurable: true
+                    });
+                } catch {
+                    e.stopImmediatePropagation();
+                }
             }
         }, true);
     });
 
-    // Remove inline onpaste/oncopy/oncut attributes on password inputs
+    const BLOCKER_SELECTOR = 'input[type="password"], input[onpaste], input[oncopy], input[oncut]';
+
+    // Remove inline onpaste/oncopy/oncut attributes on an element and all matching descendants
     function stripInlineBlockers(root) {
-        if (!root || typeof root.querySelectorAll !== 'function') return;
-        root.querySelectorAll('input[type="password"], input[onpaste], input[oncopy], input[oncut]').forEach((el) => {
-            el.removeAttribute('onpaste');
-            el.removeAttribute('oncopy');
-            el.removeAttribute('oncut');
-        });
+        if (!root || (root.nodeType !== Node.ELEMENT_NODE && root.nodeType !== Node.DOCUMENT_NODE)) return;
+        if (root.nodeType === Node.ELEMENT_NODE && root.matches(BLOCKER_SELECTOR)) {
+            root.removeAttribute('onpaste');
+            root.removeAttribute('oncopy');
+            root.removeAttribute('oncut');
+        }
+        if (typeof root.querySelectorAll === 'function') {
+            root.querySelectorAll(BLOCKER_SELECTOR).forEach((el) => {
+                el.removeAttribute('onpaste');
+                el.removeAttribute('oncopy');
+                el.removeAttribute('oncut');
+            });
+        }
     }
 
     stripInlineBlockers(document);
@@ -291,7 +377,5 @@
         }
     });
 
-    if (document.body) {
-        observer.observe(document.body, { childList: true, subtree: true });
-    }
+    observer.observe(document.documentElement, { childList: true, subtree: true });
 })();

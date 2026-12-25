@@ -27,7 +27,7 @@
     let selectionTimer = null;
 
     /**
-     * Counts words and characters from a given text string.
+     * Counts words and real Unicode characters (code points) from a given text string.
      */
     function countText(text) {
         if (!text) return { words: 0, chars: 0 };
@@ -35,8 +35,29 @@
         if (!trimmed) return { words: 0, chars: 0 };
 
         const words = trimmed.match(/\S+/g)?.length || 0;
-        const chars = trimmed.length;
+        const chars = Array.from(trimmed).length;
         return { words, chars };
+    }
+
+    /**
+     * Reads selected text from both normal document selections and text inputs/textareas.
+     */
+    function getSelectedText() {
+        const active = document.activeElement;
+        if (
+            active &&
+            (active.tagName === 'TEXTAREA' ||
+                (active.tagName === 'INPUT' && /^(text|search|url|tel|email)$/i.test(active.type || 'text')))
+        ) {
+            if (
+                typeof active.selectionStart === 'number' &&
+                typeof active.selectionEnd === 'number' &&
+                active.selectionEnd > active.selectionStart
+            ) {
+                return active.value.slice(active.selectionStart, active.selectionEnd);
+            }
+        }
+        return window.getSelection()?.toString() || '';
     }
 
     /**
@@ -143,20 +164,41 @@
         closeBtn.setAttribute('aria-label', 'Minimize word counter');
         closeBtn.textContent = '×';
 
-        closeBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            isCollapsed = !isCollapsed;
+        function syncCollapsedAccessibility() {
+            if (isCollapsed) {
+                capsule.setAttribute('role', 'button');
+                capsule.setAttribute('tabindex', '0');
+                capsule.setAttribute('aria-label', 'Restore word counter');
+            } else {
+                capsule.removeAttribute('role');
+                capsule.removeAttribute('tabindex');
+                capsule.removeAttribute('aria-label');
+            }
+        }
+
+        function setCollapsed(next) {
+            isCollapsed = next;
             capsule.classList.toggle('collapsed', isCollapsed);
             closeBtn.style.display = isCollapsed ? 'none' : 'inline-flex';
+            syncCollapsedAccessibility();
             updateDisplay();
+        }
+
+        closeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setCollapsed(!isCollapsed);
         });
 
         capsule.addEventListener('click', () => {
             if (isCollapsed) {
-                isCollapsed = false;
-                capsule.classList.remove('collapsed');
-                closeBtn.style.display = 'inline-flex';
-                updateDisplay();
+                setCollapsed(false);
+            }
+        });
+
+        capsule.addEventListener('keydown', (e) => {
+            if (isCollapsed && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                setCollapsed(false);
             }
         });
 
@@ -165,6 +207,25 @@
         shadow.appendChild(style);
         shadow.appendChild(capsule);
         document.documentElement.appendChild(hostEl);
+    }
+
+    /**
+     * Renders capsule label using safe DOM APIs (compatible with Trusted Types CSP).
+     */
+    function renderLabel(words, chars, hasSelection) {
+        const nodes = [];
+        if (hasSelection) {
+            const badge = document.createElement('span');
+            badge.className = 'pwc-badge';
+            badge.textContent = 'Sel';
+            nodes.push(badge, document.createTextNode(' '));
+        }
+        nodes.push(document.createTextNode(`${words.toLocaleString()} words `));
+        const dot = document.createElement('span');
+        dot.className = 'pwc-dot';
+        dot.textContent = '•';
+        nodes.push(dot, document.createTextNode(` ${chars.toLocaleString()} chars`));
+        labelEl.replaceChildren(...nodes);
     }
 
     /**
@@ -179,24 +240,18 @@
             return;
         }
 
-        const selection = window.getSelection()?.toString() || '';
+        const selection = getSelectedText();
         const hasSelection = selection.trim().length > 0;
         const sourceText = hasSelection ? selection : (document.body?.innerText || '');
         const { words, chars } = countText(sourceText);
 
-        const wordsText = `${words.toLocaleString()} words`;
-        const charsText = `${chars.toLocaleString()} chars`;
-
-        if (hasSelection) {
-            labelEl.innerHTML = `<span class="pwc-badge">Sel</span> ${wordsText} <span class="pwc-dot">•</span> ${charsText}`;
-        } else {
-            labelEl.innerHTML = `${wordsText} <span class="pwc-dot">•</span> ${charsText}`;
-        }
+        renderLabel(words, chars, hasSelection);
     }
 
     function schedulePageUpdate() {
+        if (isCollapsed || document.hidden || getSelectedText().trim().length > 0) return;
         clearTimeout(updateTimer);
-        updateTimer = setTimeout(updateDisplay, 800);
+        updateTimer = setTimeout(updateDisplay, 1500);
     }
 
     // Initial render
@@ -204,13 +259,20 @@
 
     // Update when text selection changes
     document.addEventListener('selectionchange', () => {
+        if (isCollapsed) return;
         clearTimeout(selectionTimer);
-        selectionTimer = setTimeout(updateDisplay, 100);
+        selectionTimer = setTimeout(updateDisplay, 120);
     }, { passive: true });
+
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !isCollapsed) {
+            schedulePageUpdate();
+        }
+    });
 
     // Update when dynamic content loads on the page
     const observer = new MutationObserver(() => {
-        if (!isCollapsed) {
+        if (!isCollapsed && !document.hidden) {
             schedulePageUpdate();
         }
     });

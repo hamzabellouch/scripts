@@ -16,7 +16,7 @@
 (function () {
     'use strict';
 
-    // Known tracking parameters to remove
+    // Known global tracking parameters to remove (lowercased for case-insensitive matching)
     const TRACKING_PARAMS = new Set([
         // Google / UTM
         'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content',
@@ -26,11 +26,9 @@
         'fbclid', 'fb_action_ids', 'fb_action_types', 'fb_source', 'fb_ref',
         'igshid', 'igsh',
         // Microsoft / Bing / Twitter / TikTok / LinkedIn
-        'msclkid', 'twclid', 'ttclid', 'li_fat_id', 'trk', 'trkCampaign',
-        // YouTube share & tracking
-        'si', 'pp',
+        'msclkid', 'twclid', 'ttclid', 'li_fat_id',
         // Email & Marketing
-        'mc_cid', 'mc_eid', 'mkt_tok', '_hsenc', '_hsmi', 'hsCtaTracking',
+        'mc_cid', 'mc_eid', 'mkt_tok', '_hsenc', '_hsmi', 'hsctatracking',
         'oly_enc_id', 'oly_anon_id', 'vero_id', 'wickedid', 'yclid',
         'sc_campaign', 'sc_channel', 'sc_content', 'sc_medium', 'sc_outcome',
         // E-commerce tracking
@@ -38,13 +36,45 @@
         'pd_rd_r', 'pd_rd_w', 'pd_rd_wg', 'spm', 'scm', 'algo_expid', 'algo_pvid'
     ]);
 
-    // Parameters that indicate an auth/OAuth flow; skip cleaning those URLs
+    // Host-scoped tracking parameters to avoid breaking legitimate params on unrelated sites
+    const HOST_TRACKING_PARAMS = [
+        { hosts: ['youtube.com', 'youtu.be'], params: new Set(['si', 'pp']) },
+        { hosts: ['linkedin.com'], params: new Set(['trk', 'trkcampaign']) }
+    ];
+
+    // Parameters that indicate an auth/OAuth flow; skip cleaning those URLs (lowercased)
     const AUTH_PARAMS = new Set([
-        'code', 'state', 'access_token', 'id_token', 'token', 'SAMLRequest', 'SAMLResponse'
+        'code', 'state', 'access_token', 'id_token', 'token', 'samlrequest', 'samlresponse'
     ]);
+
+    function isHostMatch(hostname, domain) {
+        const h = hostname.toLowerCase();
+        return h === domain || h.endsWith(`.${domain}`);
+    }
+
+    function isTrackingParam(keyLower, hostname) {
+        if (TRACKING_PARAMS.has(keyLower) || keyLower.startsWith('utm_')) {
+            return true;
+        }
+        for (const entry of HOST_TRACKING_PARAMS) {
+            if (entry.params.has(keyLower) && entry.hosts.some((d) => isHostMatch(hostname, d))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function decodeQueryKey(rawKey) {
+        try {
+            return decodeURIComponent(rawKey.replace(/\+/g, ' '));
+        } catch {
+            return rawKey;
+        }
+    }
 
     /**
      * Returns a cleaned URL string, or the original string if unchanged / invalid.
+     * Preserves untouched query parameters verbatim without re-encoding them.
      */
     function cleanUrlString(rawUrl) {
         if (!rawUrl || typeof rawUrl !== 'string') return rawUrl;
@@ -52,24 +82,58 @@
 
         try {
             const url = new URL(rawUrl);
-            if (!url.search) return rawUrl;
+            if (!url.search || url.search === '?') return rawUrl;
+
+            const qIndex = rawUrl.indexOf('?');
+            if (qIndex === -1) return rawUrl;
+
+            const hashIndex = rawUrl.indexOf('#', qIndex);
+            const beforeQuery = rawUrl.slice(0, qIndex);
+            const rawQuery = hashIndex === -1
+                ? rawUrl.slice(qIndex + 1)
+                : rawUrl.slice(qIndex + 1, hashIndex);
+            const hashPart = hashIndex === -1 ? '' : rawUrl.slice(hashIndex);
+
+            const pairs = rawQuery.split('&');
+            const parsedKeys = pairs.map((pair) => {
+                const eqIndex = pair.indexOf('=');
+                const rawKey = eqIndex === -1 ? pair : pair.slice(0, eqIndex);
+                return decodeQueryKey(rawKey).toLowerCase();
+            });
 
             // Skip auth/OAuth callbacks to avoid breaking login flows
-            for (const key of url.searchParams.keys()) {
-                if (AUTH_PARAMS.has(key)) return rawUrl;
+            for (const keyLower of parsedKeys) {
+                if (AUTH_PARAMS.has(keyLower)) return rawUrl;
             }
 
             let modified = false;
-            for (const key of Array.from(url.searchParams.keys())) {
-                if (TRACKING_PARAMS.has(key) || key.startsWith('utm_')) {
-                    url.searchParams.delete(key);
+            const keptPairs = [];
+            for (let i = 0; i < pairs.length; i++) {
+                if (parsedKeys[i] && isTrackingParam(parsedKeys[i], url.hostname)) {
                     modified = true;
+                } else {
+                    keptPairs.push(pairs[i]);
                 }
             }
 
-            return modified ? url.toString() : rawUrl;
+            if (!modified) return rawUrl;
+            const newQuery = keptPairs.length > 0 ? `?${keptPairs.join('&')}` : '';
+            return `${beforeQuery}${newQuery}${hashPart}`;
         } catch {
             return rawUrl;
+        }
+    }
+
+    /**
+     * Safely resolves and cleans a URL passed to History API (string or URL object).
+     */
+    function cleanHistoryUrlArg(url) {
+        if (typeof url !== 'string' && !(url instanceof URL)) return null;
+        try {
+            const resolved = new URL(url.toString(), window.location.href).toString();
+            return cleanUrlString(resolved);
+        } catch {
+            return null;
         }
     }
 
@@ -97,18 +161,16 @@
 
     // 2. Intercept SPA navigation (pushState / replaceState / popstate)
     window.history.pushState = function (state, title, url) {
-        if (typeof url === 'string') {
-            const resolved = new URL(url, window.location.href).toString();
-            const cleaned = cleanUrlString(resolved);
+        const cleaned = cleanHistoryUrlArg(url);
+        if (cleaned !== null) {
             return origPushState.call(this, state, title, cleaned);
         }
         return origPushState.apply(this, arguments);
     };
 
     window.history.replaceState = function (state, title, url) {
-        if (typeof url === 'string') {
-            const resolved = new URL(url, window.location.href).toString();
-            const cleaned = cleanUrlString(resolved);
+        const cleaned = cleanHistoryUrlArg(url);
+        if (cleaned !== null) {
             return origReplaceState.call(this, state, title, cleaned);
         }
         return origReplaceState.apply(this, arguments);

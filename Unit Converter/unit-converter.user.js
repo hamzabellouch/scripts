@@ -23,6 +23,7 @@
         length: {
             label: 'Length / Distance',
             units: [
+                { id: 'nm', name: 'Nanometer (nm)', factor: 1e-9, aliases: ['nm', 'nanometer', 'nanometers', 'نانومتر'] },
                 { id: 'mm', name: 'Millimeter (mm)', factor: 0.001, aliases: ['mm', 'millimeter', 'millimeters', 'millimetre', 'millimetres', 'مم', 'ملم', 'مليمتر'] },
                 { id: 'cm', name: 'Centimeter (cm)', factor: 0.01, aliases: ['cm', 'centimeter', 'centimeters', 'centimetre', 'centimetres', 'سم', 'سنتيمتر'] },
                 { id: 'm', name: 'Meter (m)', factor: 1, aliases: ['m', 'meter', 'meters', 'metre', 'metres', 'متر', 'م'] },
@@ -31,7 +32,7 @@
                 { id: 'ft', name: 'Foot (ft)', factor: 0.3048, aliases: ['ft', 'foot', 'feet', 'قدم'] },
                 { id: 'yd', name: 'Yard (yd)', factor: 0.9144, aliases: ['yd', 'yard', 'yards', 'ياردة'] },
                 { id: 'mi', name: 'Mile (mi)', factor: 1609.344, aliases: ['mi', 'mile', 'miles', 'ميل'] },
-                { id: 'nmi', name: 'Nautical Mile (nmi)', factor: 1852, aliases: ['nmi', 'nm', 'nautical mile', 'nautical miles'] }
+                { id: 'nmi', name: 'Nautical Mile (nmi)', factor: 1852, aliases: ['nmi', 'nautical mile', 'nautical miles'] }
             ]
         },
         weight: {
@@ -76,7 +77,7 @@
         power: {
             label: 'Power',
             units: [
-                { id: 'mW', name: 'Milliwatt (mW)', factor: 0.001, aliases: ['mw_lower_case_only'], caseSensitiveAliases: ['mW'] },
+                { id: 'mW', name: 'Milliwatt (mW)', factor: 0.001, aliases: ['milliwatt', 'milliwatts'], caseSensitiveAliases: ['mW'] },
                 { id: 'W', name: 'Watt (W)', factor: 1, aliases: ['w', 'watt', 'watts', 'واط', 'وات'] },
                 { id: 'kW', name: 'Kilowatt (kW)', factor: 1000, aliases: ['kw', 'kilowatt', 'kilowatts', 'كيلوواط', 'كيلووات'] },
                 { id: 'MW', name: 'Megawatt (MW)', factor: 1000000, aliases: ['megawatt', 'megawatts', 'ميجاواط'], caseSensitiveAliases: ['MW'] },
@@ -156,14 +157,14 @@
         dataRate: {
             label: 'Data Transfer Rate',
             units: [
-                { id: 'bps', name: 'bps', factor: 1, aliases: ['bps', 'bit/s'] },
-                { id: 'Kbps', name: 'Kbps', factor: 1000, aliases: ['kbps', 'kb/s_bit'] },
-                { id: 'Mbps', name: 'Mbps', factor: 1000000, aliases: ['mbps'] },
-                { id: 'Gbps', name: 'Gbps', factor: 1000000000, aliases: ['gbps'] },
-                { id: 'B/s', name: 'B/s', factor: 8, aliases: ['b/s'], caseSensitiveAliases: ['B/s'] },
-                { id: 'KB/s', name: 'KB/s', factor: 8000, aliases: ['kb/s'] },
-                { id: 'MB/s', name: 'MB/s', factor: 8000000, aliases: ['mb/s'] },
-                { id: 'GB/s', name: 'GB/s', factor: 8000000000, aliases: ['gb/s'] }
+                { id: 'bps', name: 'bps', factor: 1, aliases: ['bps', 'bit/s'], caseSensitiveAliases: ['b/s'] },
+                { id: 'Kbps', name: 'Kbps', factor: 1000, aliases: ['kbps', 'kbit/s'], caseSensitiveAliases: ['Kb/s', 'kb/s'] },
+                { id: 'Mbps', name: 'Mbps', factor: 1000000, aliases: ['mbps', 'mbit/s'], caseSensitiveAliases: ['Mb/s', 'mb/s'] },
+                { id: 'Gbps', name: 'Gbps', factor: 1000000000, aliases: ['gbps', 'gbit/s'], caseSensitiveAliases: ['Gb/s', 'gb/s'] },
+                { id: 'B/s', name: 'B/s', factor: 8, aliases: [], caseSensitiveAliases: ['B/s'] },
+                { id: 'KB/s', name: 'KB/s', factor: 8000, aliases: [], caseSensitiveAliases: ['KB/s'] },
+                { id: 'MB/s', name: 'MB/s', factor: 8000000, aliases: [], caseSensitiveAliases: ['MB/s'] },
+                { id: 'GB/s', name: 'GB/s', factor: 8000000000, aliases: [], caseSensitiveAliases: ['GB/s'] }
             ]
         },
         pressure: {
@@ -182,9 +183,9 @@
             label: 'Time',
             units: [
                 { id: 'ms', name: 'Millisecond (ms)', factor: 0.001, aliases: ['ms', 'millisecond', 'milliseconds'] },
-                { id: 's', name: 'Second (s)', factor: 1, aliases: ['sec', 'secs', 'second', 'seconds', 'ثانية', 'ثوان'] },
+                { id: 's', name: 'Second (s)', factor: 1, aliases: ['s', 'sec', 'secs', 'second', 'seconds', 'ثانية', 'ثوان'] },
                 { id: 'min', name: 'Minute (min)', factor: 60, aliases: ['min', 'mins', 'minute', 'minutes', 'دقيقة', 'دقائق'] },
-                { id: 'h', name: 'Hour (hr)', factor: 3600, aliases: ['hr', 'hrs', 'hour', 'hours', 'ساعة', 'ساعات'] },
+                { id: 'h', name: 'Hour (hr)', factor: 3600, aliases: ['h', 'hr', 'hrs', 'hour', 'hours', 'ساعة', 'ساعات'] },
                 { id: 'day', name: 'Day', factor: 86400, aliases: ['day', 'days', 'يوم', 'أيام'] },
                 { id: 'wk', name: 'Week', factor: 604800, aliases: ['wk', 'wks', 'week', 'weeks', 'أسبوع', 'أسابيع'] },
                 { id: 'yr', name: 'Year', factor: 31536000, aliases: ['yr', 'yrs', 'year', 'years', 'سنة', 'سنوات'] }
@@ -214,7 +215,7 @@
             label: 'Force (Physics)',
             units: [
                 { id: 'N', name: 'Newton (N)', factor: 1, aliases: ['newton', 'newtons', 'نيوتن'], caseSensitiveAliases: ['N'] },
-                { id: 'kN', name: 'Kilonewton (kN)', factor: 1000, aliases: ['kn_force', 'kilonewton', 'kilonewtons', 'كيلونيوتن'], caseSensitiveAliases: ['kN'] },
+                { id: 'kN', name: 'Kilonewton (kN)', factor: 1000, aliases: ['kilonewton', 'kilonewtons', 'كيلونيوتن'], caseSensitiveAliases: ['kN'] },
                 { id: 'kgf', name: 'Kilogram-force (kgf)', factor: 9.80665, aliases: ['kgf'] },
                 { id: 'lbf', name: 'Pound-force (lbf)', factor: 4.4482216, aliases: ['lbf'] },
                 { id: 'dyn', name: 'Dyne (dyn)', factor: 0.00001, aliases: ['dyn', 'dyne', 'dynes'] }
@@ -278,7 +279,7 @@
                 { id: 'Bq', name: 'Becquerel (Bq)', factor: 1, aliases: ['bq', 'becquerel'] },
                 { id: 'kBq', name: 'Kilobecquerel (kBq)', factor: 1000, aliases: ['kbq'] },
                 { id: 'MBq', name: 'Megabecquerel (MBq)', factor: 1000000, aliases: ['mbq'] },
-                { id: 'Ci', name: 'Curie (Ci)', factor: 3.7e10, aliases: ['curie', 'curies'] },
+                { id: 'Ci', name: 'Curie (Ci)', factor: 3.7e10, aliases: ['ci', 'curie', 'curies'] },
                 { id: 'mCi', name: 'Millicurie (mCi)', factor: 3.7e7, aliases: ['mci'] }
             ]
         },
@@ -297,8 +298,8 @@
                     id: 'L/100km',
                     name: 'L/100km',
                     aliases: ['l/100km'],
-                    toBase: (v) => (v > 0 ? 100 / v : 0),
-                    fromBase: (v) => (v > 0 ? 100 / v : 0)
+                    toBase: (v) => (v === 0 ? Infinity : v > 0 ? 100 / v : NaN),
+                    fromBase: (v) => (v === Infinity ? 0 : v === 0 ? Infinity : v > 0 ? 100 / v : NaN)
                 },
                 {
                     id: 'mpg (US)',
@@ -341,7 +342,7 @@
     const uniqueAliases = Array.from(new Set(allAliases)).sort((a, b) => b.length - a.length);
     const escapedAliases = uniqueAliases.map((a) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
     const UNIT_REGEX = new RegExp(
-        `(^|[\\s(])(-?\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?|-?\\d+(?:\\.\\d+)?)\\s*(${escapedAliases.join('|')})(?=$|[\\s),.;:!?])`,
+        `(^|[\\s(])(-?\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?|-?\\d+(?:\\.\\d+)?)\\s*(${escapedAliases.join('|')})(?=$|[\\s),.;:!?،؛؟])`,
         'i'
     );
 
@@ -371,9 +372,12 @@
 
     /**
      * Formats converted numbers cleanly without ugly floating-point noise.
+     * Preserves very small positive values (e.g. eV -> J) in scientific notation.
      */
     function formatConverted(num) {
-        if (Math.abs(num) < 1e-9) return '0';
+        if (Number.isNaN(num)) return '—';
+        if (!Number.isFinite(num)) return num > 0 ? '∞' : '-∞';
+        if (num === 0) return '0';
         const abs = Math.abs(num);
         if (abs >= 1000000 || abs < 0.0001) {
             return Number(num.toPrecision(5)).toString();
@@ -551,7 +555,7 @@
         triggerBtn = document.createElement('button');
         triggerBtn.type = 'button';
         triggerBtn.className = 'uuc-trigger';
-        triggerBtn.innerHTML = '⇄ Convert';
+        triggerBtn.textContent = '⇄ Convert';
         triggerBtn.title = 'Show unit conversion table (Alt+U)';
 
         triggerBtn.addEventListener('mousedown', (e) => e.preventDefault());
@@ -623,7 +627,7 @@
         const cat = CATEGORIES[parsed.catKey];
         const rows = computeConversions(parsed);
 
-        popoverEl.innerHTML = '';
+        popoverEl.replaceChildren();
 
         const header = document.createElement('div');
         header.className = 'uuc-header';
@@ -657,11 +661,35 @@
 
             tr.addEventListener('click', () => {
                 const textToCopy = `${row.formatted} ${row.id}`;
-                navigator.clipboard?.writeText(textToCopy).catch(() => {});
-                tdVal.textContent = 'Copied!';
-                setTimeout(() => {
-                    tdVal.textContent = row.formatted;
-                }, 700);
+                const showStatus = (label) => {
+                    tdVal.textContent = label;
+                    setTimeout(() => {
+                        tdVal.textContent = row.formatted;
+                    }, 700);
+                };
+
+                const fallbackCopy = () => {
+                    try {
+                        const ta = document.createElement('textarea');
+                        ta.value = textToCopy;
+                        ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        const ok = document.execCommand('copy');
+                        ta.remove();
+                        showStatus(ok ? 'Copied!' : 'Failed');
+                    } catch {
+                        showStatus('Failed');
+                    }
+                };
+
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    navigator.clipboard.writeText(textToCopy)
+                        .then(() => showStatus('Copied!'))
+                        .catch(fallbackCopy);
+                } else {
+                    fallbackCopy();
+                }
             });
 
             table.appendChild(tr);

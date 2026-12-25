@@ -39,7 +39,7 @@ Visit the target website (e.g., [YouTube](https://www.youtube.com) for *YouTube 
 > [!NOTE]
 > Each script in this repository is self-contained and operates with minimal permissions. Please check individual script headers (`@match`, `@grant`, `@connect`) for details on where and how each script runs.
 
-### <a name="Copyright©2026"></a> Copyright © 2026
+### <a name="Copyright©2027"></a> Copyright © 2027
 
 Thank you for checking out **Scripts**. If you have any feedback, script requests, or suggestions, feel free to contact us:
 hamzabellouchcontact@gmail.com
