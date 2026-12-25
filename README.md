@@ -22,7 +22,7 @@ Instead of maintaining a separate repository for each individual script, this re
 | **Page Word & Character Counter** | Userscript | Displays a sleek bottom-right capsule showing the total word and character count of the current page (and selected text when highlighted). | [`word-counter.user.js`](./Word%20Counter/word-counter.user.js) |
 | **Universal Unit Converter** | Userscript | Select any measurement (length, weight, temperature, power, speed, volume, area, data, pressure, time) to open a conversion table above the text (`⇄ Convert` or `Alt+U`). | [`unit-converter.user.js`](./Unit%20Converter/unit-converter.user.js) |
 
-## 🚀 Installation Guide (Userscripts)
+## Installation Guide (Userscripts)
 
 ### Step 1: Install the Local Userscript Manager
 Install our own lightweight, privacy-first, 100% local userscript manager extension without relying on third-party extensions:
