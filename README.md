@@ -6,6 +6,9 @@
 A unified repository bringing together useful browser userscripts and productivity scripts in one place.
 </p>
 
+<img width="6000" height="3375" alt="Scripts" src="https://github.com/user-attachments/assets/e9cd6443-648e-4480-9631-e6ef378638d9" />
+
+
 ## Overview
 
 **Scripts** is an open-source collection of lightweight, self-contained scripts—primarily browser userscripts—designed to enhance everyday web experiences with clean UI integration, smooth animations, and zero bloat.
