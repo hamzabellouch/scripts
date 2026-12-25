@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Universal Unit Converter
 // @namespace    https://github.com/hamzabellouch/scripts
-// @version      1.0.0
+// @version      1.1.0
 // @description  Select any measurement on any webpage and click the floating converter pill (or press Alt+U) to view a full conversion table above the text.
 // @author       Hamza Bellouch
 // @homepageURL  https://github.com/hamzabellouch/scripts

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Password Reveal & Allow Paste
 // @namespace    https://github.com/hamzabellouch/scripts
-// @version      1.0.0
+// @version      1.1.0
 // @description  Adds a clean reveal toggle button to password fields and unblocks paste/copy/cut restrictions on input fields.
 // @author       Hamza Bellouch
 // @homepageURL  https://github.com/hamzabellouch/scripts

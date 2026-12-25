@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Clean URLs
 // @namespace    https://github.com/hamzabellouch/scripts
-// @version      1.0.0
+// @version      1.1.0
 // @description  Automatically strips tracking parameters (UTM, fbclid, gclid, si, etc.) from page URLs, links, and copied URLs.
 // @author       Hamza Bellouch
 // @homepageURL  https://github.com/hamzabellouch/scripts

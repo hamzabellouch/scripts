@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Page Word & Character Counter
 // @namespace    https://github.com/hamzabellouch/scripts
-// @version      1.0.0
+// @version      1.1.0
 // @description  Displays a sleek bottom-right capsule showing the total word and character count of the current page (and selected text when highlighted).
 // @author       Hamza Bellouch
 // @homepageURL  https://github.com/hamzabellouch/scripts

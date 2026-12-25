@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Dislike Return
 // @namespace    https://github.com/hamzabellouch/scripts
-// @version      1.0.0
+// @version      1.1.0
 // @description  Restores accurate live YouTube dislike counts, instant interactive toggle animations, and live polling.
 // @author       Hamza Bellouch
 // @homepageURL  https://github.com/hamzabellouch/scripts
